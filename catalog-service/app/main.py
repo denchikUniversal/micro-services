@@ -9,10 +9,10 @@ from sqlalchemy.orm import Session
 
 # from app.router import api_router
 from app.config import get_settings
-from app.models import Product
-from app.schemas import ProductSchema
+from app.models import Product, Base
+from app.schemas import ProductCreate, ProductRead
 
-from app.database import engine, Base, get_db
+from app.database import engine, get_db
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -33,14 +33,14 @@ app.add_middleware(
 )
 
 
-app.get("", response_model=list[ProductSchema])
+app.get("/products", response_model=list[ProductRead])
 def get_products(db: Session = Depends(get_db)):
     query = select(Product).order_by(Product.name)
 
-    return list[Any](db.scallars(query).all())
+    return list[Any](db.scalars(query).all())
 
 
-app.get("/{product_id}", response_model=ProductSchema)
+app.get("/products/{product_id}", response_model=ProductRead)
 def get_product(product_id: str, db: Session = Depends(get_db)):
     product = db.get(Product, product_id)
 
@@ -50,8 +50,8 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
     return product
 
 
-app.post("", response_model=ProductSchema, status_code=201)
-def create_product(payload: ProductSchema, db: Session = Depends(get_db)):
+app.post("/products", response_model=ProductCreate, status_code=201)
+def create_product(payload: ProductCreate, db: Session = Depends(get_db)):
     product = Product(**payload.model_dump())
     db.add(product)
     db.commit()
