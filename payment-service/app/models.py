@@ -1,8 +1,8 @@
 
 from datetime import datetime
 from uuid import uuid4
-from sqlalchemy import DateTime, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, relationship
+from sqlalchemy import DateTime, String, func
+from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column
 
 class Base(DeclarativeBase):
     id: Mapped[str] = mapped_column(
@@ -12,26 +12,14 @@ class Base(DeclarativeBase):
     )
 
 
-class OrderModel(Base):
-    __tablename__ = "orders"
+class PaymentModel(Base):
+    __tablename__ = "payments"
 
-    user_id: Mapped[int]
+    order_id: Mapped[str]
     status: Mapped[str] = mapped_column(default="created")
-    total_amount: Mapped[int]
+    amount: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
     )
-    items: Mapped[list[OrderItemModel]] = relationship("OrderItem", back_populates="order")
-
-
-class OrderItemModel(Base):
-    __tablename__ = "order_items"
-
-    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
-    product_id: Mapped[str]
-    product_name: Mapped[str]
-    quantity: Mapped[int]
-    unit_price: Mapped[int]
-    order: Mapped[OrderModel] = relationship("Order", back_populates="items")
