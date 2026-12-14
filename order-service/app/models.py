@@ -12,7 +12,7 @@ class Base(DeclarativeBase):
     )
 
 
-class Order(Base):
+class OrderModel(Base):
     __tablename__ = "orders"
 
     user_id: Mapped[int]
@@ -23,10 +23,10 @@ class Order(Base):
         server_default=func.now(),
         nullable=False
     )
-    items: Mapped[list[OrderItem]] = relationship("OrderItem", back_populates="order")
+    items: Mapped[list[OrderItemModel]] = relationship("OrderItem", back_populates="order")
 
 
-class OrderItem(Base):
+class OrderItemModel(Base):
     __tablename__ = "order_items"
 
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
@@ -34,4 +34,4 @@ class OrderItem(Base):
     product_name: Mapped[str]
     quantity: Mapped[int]
     unit_price: Mapped[int]
-    order: Mapped[Order] = relationship("Order", back_populates="items")
+    order: Mapped[OrderModel] = relationship("Order", back_populates="items")

@@ -6,4 +6,4 @@ class Settings(BaseSettings):
     database_url = "postgresql+psycopg2://orders:orders@localhost:5434/orders"
 
 
-setting = Settings()
+settings = Settings()
