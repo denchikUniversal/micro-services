@@ -1,15 +1,9 @@
-import os
-from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class Settings:
-    database_url: str
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-def get_settings():
-    return Settings(
-        database_url=os.getenv(
-            "DATABASE_URL",
-            "postgresql+psycopg2://catalog:catalog@localhost:5433/catalog"
-        )
-    )
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    database_url = "postgresql+psycopg2://catalog:catalog@localhost:5434/catalog"
+
+
+settings = Settings()
