@@ -2,13 +2,12 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 # from app.router import api_router
-from app.config import get_settings
+from app.config import settings
 from app.models import Product, Base
 from app.schemas import ProductCreate, ProductRead
 
@@ -21,16 +20,7 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
 
-settings = get_settings()
 app = FastAPI(lifespan=lifespan)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    allow_credentials=True
-)
 
 
 app.get("/products", response_model=list[ProductRead])
