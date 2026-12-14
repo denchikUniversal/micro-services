@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI
 
 from app.models import Base
 from app.schemas import OrderCreateSchema, OrderReadSchema
+from app.service import OrderService
 
 from app.database import engine, get_db
 
