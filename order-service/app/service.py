@@ -1,12 +1,19 @@
 from sqlalchemy.orm import Session
 from models import OrderModel, OrderItemModel
 from schemas import OrderCreateSchema, OrderReadSchema
-from catalog_client import CatalogClient
+from api_clients.catalog_client import CatalogClient
+from api_clients.payment_client import PaymentClient
 
 class OrderService:
-    def __init__(self, session: Session, catalog_client: CatalogClient):
+    def __init__(
+            self, 
+            session: Session, 
+            catalog_client: CatalogClient, 
+            payment_client: PaymentClient
+        ):
         self.session = session
         self.catalog_client = catalog_client
+        self.payment_client = payment_client
 
 
     def create(self, order_data: OrderCreateSchema) -> OrderReadSchema:
@@ -33,6 +40,12 @@ class OrderService:
 
         order.items = [OrderItemModel(order_id=order.id, **product) for product in products]
         self.session.commit()
+
+        self.payment_client.create_payment(
+            order_id=order.id, 
+            user_id=order.user_id, 
+            amount=total_amount
+        )
 
         return OrderReadSchema.model_validate(OrderModel)
 
