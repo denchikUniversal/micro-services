@@ -14,7 +14,9 @@ from app.rabbitmq import declare_payment_exchange, connect_rabbitmq
 async def lifespan(app: FastAPI):
     # all models have to be imported before the start
     from app.models import PaymentORM
-    Base.metadata.create_all(bind=engine)
+
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
 
     connection = await connect_rabbitmq(settings.rabbitmq_url)
     channel = await connection.channel()

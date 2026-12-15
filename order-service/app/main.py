@@ -6,14 +6,22 @@ from app.models import Base
 from app.schemas import OrderCreateSchema, OrderReadSchema
 from app.service import OrderService
 
-from app.database import engine, get_db
+from app.database import engine
+from app.rabbitmq import connect_rabbitmq, start_payments_consume
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # all models have to be imported before the start
     from app.models import OrderItemORM, OrderORM
     Base.metadata.create_all(bind=engine)
-    yield
+
+    connection = await connect_rabbitmq()
+    await start_payments_consume(connection)
+
+    try:
+        yield
+    finally:
+        await connection.close()
 
 app = FastAPI(lifespan=lifespan)
 
