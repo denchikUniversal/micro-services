@@ -1,21 +1,25 @@
-import asyncio
 from contextlib import asynccontextmanager
-from datetime import time
 
-from fastapi import Depends, FastAPI
-
+from fastapi import Depends, FastAPI, Request
+from app.config import settings
 from app.models import Base
 from app.schemas import PaymentCreateSchema, PaymentReadSchema
 from app.service import PaymentService
 
 from app.database import engine
 from app.dependencies import get_payment_service
+from app.rabbitmq import declare_payment_exchange, connect_rabbitmq
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     # all models have to be imported before the start
     from app.models import PaymentORM
     Base.metadata.create_all(bind=engine)
+
+    connection = await connect_rabbitmq(settings.rabbitmq_url)
+    channel = await connection.channel()
+    app.state.payment_exchange =  await declare_payment_exchange(channel, settings.payment_exchange_name)
+
     yield
 
 app = FastAPI(lifespan=lifespan)
@@ -29,13 +33,18 @@ async def get_payment(
     return await payment_service.get(payment_id)
 
 
-app.post("/payments", response_model=PaymentCreateSchema)
+app.post("/payments", response_model=PaymentReadSchema)
 async def create_Payment(
+        request: Request,
         payload: PaymentCreateSchema, 
         payment_service: PaymentService = Depends(get_payment_service),
     ):
     payment = await payment_service.create(payload)
 
-    time.sleep(3)
-
-    publish_success_payment()
+    await payment_service.complete_payment(
+        payment, 
+        order_id=payload.order_id,
+        user_id=payload.user_id,
+        amount=payload.amount,
+        exchange= request.app.state.payment_exchange
+    )
