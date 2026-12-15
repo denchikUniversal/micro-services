@@ -27,7 +27,7 @@ class OrderService:
                 "unit_price": product["price"]
             })
 
-        total_amount = [product["unit_price"] for product in products]
+        total_amount = sum([(product["unit_price"] * product["quantity"]) for product in products])
 
         order = OrderModel(
             user_id=order_data.user_id,
