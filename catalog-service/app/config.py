@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-    database_url = "postgresql+psycopg2://catalog:catalog@localhost:5434/catalog"
+    database_url: str = "postgresql+psycopg2://catalog:catalog@localhost:5434/catalog"
 
 
 settings = Settings()

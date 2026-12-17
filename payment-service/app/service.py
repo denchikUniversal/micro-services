@@ -1,11 +1,11 @@
 import asyncio
 from uuid import uuid4
 
-from config import settings
+from .config import settings
 from sqlalchemy.ext.asyncio import AsyncSession
-from models import PaymentModel
-from schemas import PaymentReadSchema, PaymentCreateSchema
-from rabbitmq import event_publish_json
+from .models import PaymentModel
+from .schemas import PaymentReadSchema, PaymentCreateSchema
+from .rabbitmq import event_publish_json
 from aio_pika.abc import AbstractExchange
 
 class PaymentService:

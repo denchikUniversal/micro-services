@@ -2,17 +2,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 
+from app.database import engine
+from app.dependencies import get_order_service
 from app.models import Base
+from app.rabbitmq import connect_rabbitmq, start_payments_consume
 from app.schemas import OrderCreateSchema, OrderReadSchema
 from app.service import OrderService
 
-from app.database import engine
-from app.rabbitmq import connect_rabbitmq, start_payments_consume
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # all models have to be imported before the start
-    from app.models import OrderItemORM, OrderORM
     Base.metadata.create_all(bind=engine)
 
     connection = await connect_rabbitmq()
@@ -23,20 +22,21 @@ async def lifespan(_: FastAPI):
     finally:
         await connection.close()
 
+
 app = FastAPI(lifespan=lifespan)
 
 
-app.get("/orders/{order_id}", response_model=OrderReadSchema)
+@app.get("/orders/{order_id}", response_model=OrderReadSchema)
 def get_order(
-        order_id: str, 
-        order_service: OrderService = Depends(get_order_service),
-        ):
+    order_id: str,
+    order_service: OrderService = Depends(get_order_service),
+):
     return order_service.get(order_id)
 
 
-app.post("/orders", response_model=OrderCreateSchema)
+@app.post("/orders", response_model=OrderReadSchema)
 def create_order(
-        payload: OrderCreateSchema, 
-        order_service: OrderService = Depends(get_order_service),
-        ):
+    payload: OrderCreateSchema,
+    order_service: OrderService = Depends(get_order_service),
+):
     return order_service.create(payload)

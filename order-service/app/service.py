@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
-from models import OrderModel, OrderItemModel
-from schemas import OrderCreateSchema, OrderReadSchema
-from api_clients.catalog_client import CatalogClient
-from api_clients.payment_client import PaymentClient
+from .models import OrderModel, OrderItemModel
+from .schemas import OrderCreateSchema, OrderReadSchema
+from .api_clients.catalog_client import CatalogClient
+from .api_clients.payment_client import PaymentClient
 
 class OrderService:
     def __init__(
