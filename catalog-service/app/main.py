@@ -16,7 +16,7 @@ from app.database import engine, get_db
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # all models have to be imported before the start
-    from app.models import Product
+    # from app.models import Product
     Base.metadata.create_all(bind=engine)
     yield
 
